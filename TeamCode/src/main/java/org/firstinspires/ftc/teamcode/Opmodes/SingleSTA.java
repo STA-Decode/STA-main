@@ -14,12 +14,9 @@ public class SingleSTA extends LinearOpMode {
     DcMotor rearLeft;
     DcMotor rearRight;
     DcMotor intake;
-    DcMotor launchmotor2R;
-    DcMotor launchmotor3L;
+    DcMotor launchmotor;
     Servo turretupdownservo;
-
-    boolean lastup = false;
-    boolean lastdown = false;
+    Servo turretleftrightservo;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -28,16 +25,21 @@ public class SingleSTA extends LinearOpMode {
         rearLeft = hardwareMap.get(DcMotor.class, "rearLeft");
         rearRight = hardwareMap.get(DcMotor.class, "rearRight");
         intake = hardwareMap.get(DcMotor.class, "intake");
-        launchmotor2R = hardwareMap.get(DcMotor.class, "launchmotor2R");
-        launchmotor3L = hardwareMap.get(DcMotor.class, "launchmotor3L");
+        launchmotor = hardwareMap.get(DcMotor.class, "launchmotor");
+        turretupdownservo = hardwareMap.get(Servo.class, "turretupdown");
+        turretleftrightservo = hardwareMap.get(Servo.class, "turretleftright");
 
        // frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
        //  frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
        // rearLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
       //  rearRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        launchmotor2R.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        launchmotor3L.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launchmotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        boolean lastup = false;
+        boolean lastdown = false;
+        boolean lastleft = false;
+        boolean lastright = false;
 
         waitForStart();
 
@@ -51,12 +53,11 @@ public class SingleSTA extends LinearOpMode {
             double intakecontrol = gamepad1.right_bumper ? 1.0 : 0.0;
             double intakecontrolreverse = gamepad1.left_bumper ? -1.0 : 0.0;
 
-            double fLPwr = Math.min(y+x+rx, 1);
-            double fRPwr = Math.min(y-x-rx, 1);
-            double rLPwr = Math.min(y-x+rx, 1);
+            double fLPwr = Math.min(-y-0.8*x-rx, 1);
+            double fRPwr = Math.min(y-0.8*x-rx, 1);
+            double rLPwr = Math.min(-y+x-rx, 1);
             double rRPwr = Math.min(y+x-rx, 1);
-            double launchpower3L = lb2;
-            double launchpower2R = rb2;
+            double launchpower = lb2;
             double intakepower = 0;
 
             if (intakecontrol == 0) {
@@ -69,11 +70,15 @@ public class SingleSTA extends LinearOpMode {
             //1 stapje omhoog als je hem opnieuw indrukt ipv 10 keer een stapje omdat je niet meteen loslaat
             boolean turret_up = gamepad1.dpad_up;
             boolean turret_down = gamepad1.dpad_down;
+            boolean turret_left = gamepad1.dpad_left;
+            boolean turret_right = gamepad1.dpad_right;
 
-            //Stapgrootte voor servo up/down
+            //Stapgrootte voor servo
             double updown_step = 0.05;
+            double leftright_step = 0.05;
             //startpositie turret: pas hem vooral aan want de turret bestond op moment van programmeren nog niet :)
             double turretupdownpos = 0.5;
+            double turretleftrightpos = 0.5;
 
             //&& betekent AND, ! is een NOT, dus if = true als turret_up = true AND lastup = false (zodat 1 keer indrukker 1 keer omhoog/laag betekent
             if (turret_up && !lastup) {
@@ -84,23 +89,37 @@ public class SingleSTA extends LinearOpMode {
                 turretupdownpos -= updown_step;
             }
 
-            turretupdownpos = Math.max(0, Math.min(1, turretupdownpos));
+            if (turret_left && !lastleft) {
+                turretleftrightpos -= leftright_step;
+            }
 
+            if (turret_right && !lastright) {
+                turretleftrightpos += leftright_step;
+            }
+
+            //turret...pos cappen naar min 0 en max 1
+            turretupdownpos = Math.max(0, Math.min(1, turretupdownpos));
+            turretleftrightpos = Math.max(0, Math.min(1, turretleftrightpos));
+
+            //last... bijwerken naar huidige status
             lastup = turret_up;
             lastdown = turret_down;
+            lastleft = turret_left;
+            lastright = turret_right;
 
             turretupdownservo.setPosition(turretupdownpos);
-
+            turretleftrightservo.setPosition(turretleftrightpos);
 
             //Motorsnelheden toewijzen
             frontLeft.setPower(fLPwr);
             frontRight.setPower(fRPwr);
             rearLeft.setPower(rLPwr);
             rearRight.setPower(rRPwr);
-            launchmotor3L.setPower(launchpower3L);
-            launchmotor2R.setPower(launchpower2R);
+            launchmotor.setPower(launchpower);
             intake.setPower(intakepower);
 
+            telemetry.addData("fLPwr", fLPwr);
+            telemetry.update();
         }
     }
 }

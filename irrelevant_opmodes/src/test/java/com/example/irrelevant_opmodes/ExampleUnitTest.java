@@ -1,4 +1,4 @@
-package com.example.neverusedopmodes;
+package com.example.irrelevant_opmodes;
 
 import org.junit.Test;
 

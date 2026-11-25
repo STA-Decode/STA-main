@@ -5,12 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.util.ElapsedTime;
-
-import org.firstinspires.ftc.teamcode.RobotParts.DriveTrain;
-import org.firstinspires.ftc.teamcode.RobotParts.Motors;
-import org.firstinspires.ftc.teamcode.RobotParts.ServoTest;
 
 import java.util.List;
 
